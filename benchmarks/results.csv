@@ -1,0 +1,6 @@
+repo,model,device,resolution,frames,fps,latency_ms_avg,latency_ms_p95,cpu_pct,ram_mb
+opencv,haar-face+hog-person,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640x480,6277,24.56,28.0,35.1,374.6,120.6
+opencv,haar-face+hog-person,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",320x240,534,28.47,14.4,17.7,195.3,151.5
+opencv,haar-face+hog-person,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640x480,516,26.4,28.3,33.3,423.6,182.0
+opencv,haar-face+hog-person,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",1280x720,301,15.41,52.3,68.3,511.9,204.0
+opencv,haar-face+hog-person,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640x480,14676,22.43,36.1,48.8,424.0,71.3

@@ -1,0 +1,7 @@
+repos/
+__pycache__/
+*.pyc
+*.pt
+*.onnx
+*.mp4
+.venv/
