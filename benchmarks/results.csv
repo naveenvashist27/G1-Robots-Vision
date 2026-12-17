@@ -57,3 +57,4 @@ mediapipe,mediapipe-face,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",64
 opencv,haar-face+hog-person,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640x480,316,15.79,54.2,90.9,417.5,118.1
 mediapipe,mediapipe-face,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640x480,585,29.23,3.4,4.0,35.8,159.1
 opencv,haar-face+hog-person,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640x480,452,22.55,35.7,42.9,516.8,182.6
+mediapipe,mediapipe-face,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640x480,1785,29.74,3.4,3.9,33.7,158.9
