@@ -58,3 +58,17 @@ opencv,haar-face+hog-person,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD"
 mediapipe,mediapipe-face,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640x480,585,29.23,3.4,4.0,35.8,159.1
 opencv,haar-face+hog-person,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640x480,452,22.55,35.7,42.9,516.8,182.6
 mediapipe,mediapipe-face,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640x480,1785,29.74,3.4,3.9,33.7,158.9
+mediapipe,mediapipe-face,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640x480,581,29.04,3.5,4.2,38.9,155.4
+ultralytics,yolo11n.pt[person]-v2,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640,396,13.1,54.1,58.1,687.5,255.2
+ultralytics,yolo11n.pt[person]-v2,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640,367,12.15,61.8,99.8,671.2,246.7
+ultralytics,yolo11n.pt[all]-v2,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640,541,13.47,56.2,77.8,722.7,296.9
+ultralytics,yolo11n.pt[person]-v2,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640,104,10.16,56.9,81.5,570.0,398.1
+ultralytics,yolo11n.pt[person]-v2,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640,109,10.64,57.8,82.4,599.5,370.9
+ultralytics,yolo11n.pt[person]-v2,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640,109,10.7,55.7,70.3,601.1,360.1
+ultralytics,yolo11n.pt[person]-v2,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640,178,11.69,56.0,79.2,641.3,334.0
+ultralytics,yolo11n.pt[person]-v2,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640,174,11.43,62.0,104.0,628.2,336.1
+ultralytics,yolo11n.pt[person]-v2,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640,183,12.04,57.2,80.2,662.3,318.0
+ultralytics,yolo11n.pt[person]-v2,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640,198,12.97,54.7,66.5,699.1,368.3
+ultralytics,yolo11n.pt[person]-v2,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640,63,3.38,207.9,143.4,317.9,390.3
+ultralytics,yolo11n.pt[person]-v2,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640,182,11.98,54.8,68.5,652.0,320.4
+ultralytics,yolo11n.pt[person]-v2,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",640,188,12.34,51.8,54.5,650.4,375.3
