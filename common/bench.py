@@ -27,3 +27,25 @@ class Bench:
             if new: w.writeheader()
             w.writerow(row)
         print(row)
+
+
+class DistLog:
+    """Records the main subject's box height every frame, then writes one summary row
+    (median/mean/min/max) per run to benchmarks/distance.csv. Run once per distance."""
+    def __init__(self, tool, dist_m, out="../../benchmarks/distance.csv"):
+        self.tool, self.dist, self.out, self.h = tool, dist_m, out, []
+
+    def add(self, heights):          # heights of all boxes in this frame; keep the largest
+        if heights: self.h.append(max(heights))
+
+    def save(self):
+        if not self.h: print("distance: no boxes seen, nothing saved"); return
+        s = sorted(self.h); n = len(s)
+        row = dict(tool=self.tool, distance_m=self.dist, frames_with_box=n,
+                   h_median=s[n // 2], h_mean=round(sum(s) / n, 1), h_min=s[0], h_max=s[-1])
+        new = not os.path.exists(self.out)
+        with open(self.out, "a", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=row.keys())
+            if new: w.writeheader()
+            w.writerow(row)
+        print(row)

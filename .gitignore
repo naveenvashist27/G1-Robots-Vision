@@ -5,3 +5,6 @@ __pycache__/
 *.onnx
 *.mp4
 .venv/
+*.caffemodel
+*.task
+*.tflite
