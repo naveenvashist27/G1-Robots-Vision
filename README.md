@@ -56,5 +56,28 @@ Detection quality (observed by eye, one person, one camera)
 - Distance from box height: NOT validated. Heights did not fall with distance (webcam only sees the upper body, boxes were clipped at the frame edge, and the MediaPipe face height stayed about 105 px from 0.5 m to 3 m). Do not use `distance.csv` yet.
 - Correction to the Day 1 note: Haar does detect half-covered faces in good light; the earlier failure was poor lighting.
 
+### Tracking and obstacle zones (YOLO11n, person mode, 640 px)
+- One person: 1 track ID for the whole run.
+- Two people: 2 IDs in two runs (396 and 109 frames, no switches). One other run gave 5 IDs, so the tracker can lose and reissue IDs. These are single trials, not statistics.
+- Obstacle zones: the frame is split into LEFT / CENTER / RIGHT. A zone is NEAR when a box centred in it covers more than 8% of the frame and CLOSE above 25%. This is a coarse signal, not metres, and it only suits large obstacles (a bottle never reaches 8%).
+- Distance from box size is not usable yet. A seated person gave 26% area at 2 m and 47% at 1.5 m (close to the expected 1/d^2), but a standing person gave 27% at 2.5 m. Area and height depend on posture and on the box being clipped by the frame. Standing runs at 3, 3.6 and 4.2 m (60 cm floor tiles) are still to do.
+
+### Depth Anything V2 Small (set up, live demo not written yet)
+- Setup: `.\setup.ps1 depth-anything-v2`, then download `depth_anything_v2_vits.pth` (99 MB, from the Depth-Anything-V2-Small page on Hugging Face) into `experiments/depth-anything-v2/models/`. The code is imported from `repos/depth-anything-v2` (git-ignored), so clone that repo first.
+- Licence: only the Small model is Apache-2.0. Base, Large and Giant are CC-BY-NC.
+- First speed test (CPU, synthetic 640x480 image, no camera): input 518 = 1902 ms, 392 = 815 ms, 252 = 258 ms, 196 = 154 ms (about 0.5 to 6.5 FPS). Too heavy for a Pi 4, not measured there.
+
+### Recommendation so far (laptop data only, nothing measured on Pi or ESP32 yet)
+- Face and gestures: MediaPipe (3.4 ms per frame, about one core, handles side and covered faces).
+- Objects and person tracking: YOLO11n at 320 to 480 px. OpenCV MobileNet-SSD is a faster fallback with only 20 classes.
+- Distance and obstacles: use a dedicated sensor (ultrasonic or time-of-flight) for "how far"; use vision for "what and who".
+- Everything above runs fully offline.
+
+### Not done yet
+- Depth Anything live demo; Picamera2, ESP-WHO and ESP-DL runs (need a Pi 4 and an ESP32-S3).
+- Standing distance runs; MediaPipe in dim light; cause of the one 5-ID tracking run.
+- One combined vision program with JSON output for the voice and AI parts; offline test with Wi-Fi off.
+- Research documents: camera hardware comparison with INR cost, cloud vs on-device vision, final recommendation. Demo videos.
+
 `repos/*` are shallow clones for reading source; the demos use the pip releases in each venv.
 Each `installed.txt` records exact versions for the report.
