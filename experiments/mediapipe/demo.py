@@ -34,6 +34,8 @@ cam = cv2.VideoCapture(0)
 w, h = int(cam.get(3)), int(cam.get(4))
 b = Bench("mediapipe", f"mediapipe-{MODE}", resolution=f"{w}x{h}")
 start = time.perf_counter()
+import collections
+frames = 0; face_hist = collections.Counter(); gest_count = collections.Counter(); hand_hist = collections.Counter()
 print(f"mode={MODE}  q to quit")
 while True:
     ok, img = cam.read()
@@ -44,6 +46,12 @@ while True:
     g = gest.recognize_for_video(m, ts) if gest else None
     f = face.detect_for_video(m, ts) if face else None
     b.frame(time.perf_counter() - t)
+    frames += 1
+    if f: face_hist[len(f.detections)] += 1
+    if g:
+        hand_hist[len(g.hand_landmarks)] += 1
+        for gs in g.gestures:
+            if gs and gs[0].category_name != 'None': gest_count[gs[0].category_name] += 1
     if g:
         for hand, gestures in zip(g.hand_landmarks, g.gestures):
             for p in hand: cv2.circle(img, (int(p.x * w), int(p.y * h)), 3, (0, 255, 0), -1)
@@ -61,3 +69,6 @@ while True:
 b.save()
 if dist: dist.save()
 cam.release(); cv2.destroyAllWindows()
+print(f"\nSUMMARY over {frames} frames")
+if face: print("  faces per frame (count: frames):", dict(sorted(face_hist.items())))
+if gest: print("  hands per frame (count: frames):", dict(sorted(hand_hist.items())), " gesture frames:", dict(gest_count))

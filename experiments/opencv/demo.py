@@ -16,6 +16,8 @@ MODE = sys.argv[4] if len(sys.argv) > 4 else "classic"
 DIST = sys.argv[5] if len(sys.argv) > 5 else None  # optional: log box height at this distance (m)
 dist = DistLog(f"opencv-{MODE}", DIST) if DIST else None
 heights = []
+import collections
+frames = 0; seen = collections.Counter(); per_frame = collections.Counter()   # label -> frames seen; detections per frame
 CONF = 0.4  # SSD confidence threshold
 
 CLASSES = ["background", "aeroplane", "bicycle", "bird", "boat", "bottle", "bus", "car", "cat", "chair",
@@ -23,7 +25,7 @@ CLASSES = ["background", "aeroplane", "bicycle", "bird", "boat", "bottle", "bus"
            "train", "tvmonitor"]
 
 def box(img, x1, y1, x2, y2, label, color):
-    heights.append(y2 - y1)
+    heights.append(y2 - y1); found.add(label.split()[0])
     cv2.rectangle(img, (x1, y1), (x2, y2), color, 2)
     cv2.putText(img, f"{label} h={y2 - y1}px", (x1, max(15, y1 - 5)), 0, .6, color, 2)
 
@@ -47,7 +49,7 @@ print(f"mode={MODE}  q to quit")
 while True:
     ok, img = cam.read()
     if not ok: break
-    heights.clear(); t = time.perf_counter()
+    heights.clear(); found = set(); t = time.perf_counter()
     if MODE == "ssd":
         blob = cv2.dnn.blobFromImage(cv2.resize(img, (300, 300)), 0.007843, (300, 300), 127.5)
         net.setInput(blob)
@@ -66,6 +68,8 @@ while True:
         for x, y, pw, ph in hog.detectMultiScale(cv2.resize(img, (320, 240)), winStride=(8, 8))[0]:
             box(img, int(x * s), int(y * s), int((x + pw) * s), int((y + ph) * s), "person", (255, 0, 0))
     b.frame(time.perf_counter() - t)
+    frames += 1; per_frame[len(heights)] += 1
+    for lbl in found: seen[lbl] += 1
     if dist: dist.add(heights)
     cv2.imshow("opencv", img)
     if cv2.waitKey(1) & 0xFF == ord("q"): break
@@ -73,3 +77,6 @@ while True:
 b.save()
 if dist: dist.save()
 cam.release(); cv2.destroyAllWindows()
+print(f"\nSUMMARY over {frames} frames")
+print("  detections per frame (count: frames):", dict(sorted(per_frame.items())))
+print("  frames each label was seen:", dict(seen.most_common()))
