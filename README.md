@@ -73,10 +73,22 @@ Detection quality (observed by eye, one person, one camera)
 - Distance and obstacles: use a dedicated sensor (ultrasonic or time-of-flight) for "how far"; use vision for "what and who".
 - Everything above runs fully offline.
 
+### Added 18 Dec (code written; see PLAN_2026-12-18.md)
+- `experiments/depth-anything-v2/demo.py`: live relative-depth view (`.\run.ps1 depth-anything-v2 30 252`). Loads and infers; live FPS run still to record.
+- `experiments/combined/vision.py`: one offline program (YOLO11n tracking + MediaPipe face/gesture + zones) emitting one `g1.vision.v1` JSON line per frame to stdout, a file or UDP. First test, laptop, 320 px, all models: about 11 FPS, 80 ms, 407 MB. Setup: `.\setup.ps1 combined`, run: `.\run.ps1 combined --seconds 20 --show`.
+- `experiments/picamera2/demo.py` (Pi, falls back to webcam) and `experiments/esp-who/README.md` (ESP-WHO/ESP-DL plan): written, not run on hardware.
+
+### Offline test (18 Dec, `.\run_offline_test.ps1`)
+- Internet confirmed unreachable before and after the run. `combined/vision.py` ran 292 frames in 25 s: 11.7 FPS, 56 ms avg / 74 ms p95, 323 MB RAM. One person, 1 track ID, face in every frame, `person_appeared` event fired. Same speed as the online run, so the vision node needs no network.
+- No gesture was logged in this run (none recognised); the online run logged Thumb_Up and Open_Palm. Gesture events flicker between frames, so the AI side should debounce them.
+- Depth Anything V2 Small, laptop CPU: 3.4 FPS at 252 px (275 ms), 5.6 FPS at 196 px (166 ms). Not Pi-suitable.
+- The 5-ID tracking run was the 4 m run, which only reached 3.4 FPS (208 ms) because the laptop was busy; the others ran at about 12 FPS. Likely cause: the tracker loses people between sparse frames (not re-tested).
+- Box-area distance table: 1 m 76%, 1.5 m 47%, 2 m 26%, 2.5 m 27%, 3 m 39%, 4 m 25%. Not monotonic, so box size is still not usable for distance.
+
 ### Not done yet
-- Depth Anything live demo; Picamera2, ESP-WHO and ESP-DL runs (need a Pi 4 and an ESP32-S3).
-- Standing distance runs; MediaPipe in dim light; cause of the one 5-ID tracking run.
-- One combined vision program with JSON output for the voice and AI parts; offline test with Wi-Fi off.
+- Depth Anything live FPS run; Picamera2, ESP-WHO and ESP-DL runs on hardware (need a Pi 4 and an ESP32-S3).
+- MediaPipe in dim light; re-run the 4 m tracking test on an idle laptop.
+- Screen-record the offline run as a demo video.
 - Research documents: camera hardware comparison with INR cost, cloud vs on-device vision, final recommendation. Demo videos.
 
 `repos/*` are shallow clones for reading source; the demos use the pip releases in each venv.
