@@ -94,9 +94,16 @@ try:
         def owner(x, y):   # smallest person box containing the point
             c = [p for p in persons if p["box"][0] <= x <= p["box"][2] and p["box"][1] <= y <= p["box"][3]]
             return min(c, key=lambda p: (p["box"][2] - p["box"][0]) * (p["box"][3] - p["box"][1])) if c else None
+        def nearest(x, y, reach=0.6):   # hand outside every box (e.g. raised above the head): closest person box
+            best, bd = None, None
+            for p in persons:
+                x1, y1, x2, y2 = p["box"]
+                d = ((max(x1 - x, 0, x - x2)) ** 2 + (max(y1 - y, 0, y - y2)) ** 2) ** .5   # distance from point to the box
+                if d <= reach * (y2 - y1) and (bd is None or d < bd): best, bd = p, d
+            return best
         for p_ in persons: p_["gestures"] = []; p_["holding"] = []
         for g in gestures:
-            o = owner(*g["at"]); g["person_id"] = o["id"] if o else None
+            o = owner(*g["at"]) or nearest(*g["at"]); g["person_id"] = o["id"] if o else None
             if o: o["gestures"].append(g["name"])
         for ob in objects:   # an object whose centre is inside a person box is "with" that person
             o = owner((ob["box"][0] + ob["box"][2]) // 2, (ob["box"][1] + ob["box"][3]) // 2)

@@ -1,4 +1,4 @@
-# Offline proof for any experiment. Run it YOURSELF (Claude cannot work while the laptop is offline).
+# Offline proof for any experiment. Run it yourself in the terminal; the laptop must be offline while it runs.
 # usage: .\run_offline_test.ps1                          -> combined vision node, 25 s (default)
 #        .\run_offline_test.ps1 <tool> [demo.py args...] -> e.g. .\run_offline_test.ps1 ultralytics yolo11n.pt 40 480 all
 # Steps: run it, turn OFF Wi-Fi / Ethernet / hotspot when told, stand in front of the camera, reconnect afterwards.
@@ -43,4 +43,4 @@ if ($out -and (Test-Path $out)) {
     "Gestures (hand-frames): " + (($rows | ForEach-Object { $_.gestures } | Group-Object name | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join " ")
     "Objects (frames): " + (($rows | ForEach-Object { $_.objects } | Group-Object label | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join " ")
 }
-Write-Host "Reconnect Wi-Fi now, then tell Claude it finished." -ForegroundColor Yellow
+Write-Host "Reconnect Wi-Fi now. Results are saved in benchmarks/." -ForegroundColor Yellow
