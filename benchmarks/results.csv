@@ -94,3 +94,11 @@ depth-anything-v2,vits,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",252,
 depth-anything-v2,vits,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",252,114,3.77,251.2,315.4,576.8,442.2
 depth-anything-v2,vits,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",252,91,3.01,314.2,426.5,542.9,358.2
 combined,yolo11n+mediapipe[480],"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",480,525,8.74,100.0,161.5,720.2,309.3
+combined,yolo11n+mediapipe[480],"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",480,399,6.65,141.0,179.6,726.8,242.6
+combined,yolo11n+mediapipe[480],"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",480,388,6.45,141.3,193.9,691.4,218.9
+combined,yolo11n+mediapipe[480],"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",480,46,9.09,91.0,101.1,609.9,449.8
+combined,yolo11n+mediapipe[480],"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",480,48,9.49,93.3,118.2,606.5,433.2
+depth-anything-v2,vits,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",252,113,3.76,249.5,284.0,579.6,387.3
+depth-anything-v2,vits,"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",252,43,1.43,573.9,887.7,321.5,225.6
+combined,yolo11n+mediapipe[480],"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",480,321,8.0,110.8,149.2,662.9,220.0
+combined,yolo11n+mediapipe[480],"AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",480,311,5.17,130.4,191.0,562.1,217.1
