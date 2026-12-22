@@ -1,0 +1,21 @@
+time,model,split,offline,image,question,input_tokens,new_tokens,seconds,tokens_per_s,load_s,ram_mb,ram_peak_mb,answer
+2026-12-22 13:19:04,SmolVLM-256M-Instruct,False,False,bus.jpg,Describe what is in front of the camera in one or two sentences.,89,12,5.08,2.4,77.2,634,1134,There are two men standing in front of the bus.
+2026-12-22 13:19:07,SmolVLM-256M-Instruct,False,False,bus.jpg,"Is there a person close to the camera? Answer yes or no, then say where they are.",95,3,3.05,1.0,77.2,972,1134,No.
+2026-12-22 13:19:47,SmolVLM-256M-Instruct,False,True,bus.jpg,Describe what is in front of the camera in one or two sentences.,89,12,3.88,3.1,3.5,1111,1122,There are two men standing in front of the bus.
+2026-12-22 13:19:49,SmolVLM-256M-Instruct,False,True,bus.jpg,"Is there a person close to the camera? Answer yes or no, then say where they are.",95,3,2.1,1.4,3.5,1062,1152,No.
+2026-12-22 13:20:34,SmolVLM-256M-Instruct,True,True,bus.jpg,Describe what is in front of the camera in one or two sentences.,885,12,28.07,0.4,1.8,783,1604,"In front of the camera, there is a bus."
+2026-12-22 13:21:00,SmolVLM-256M-Instruct,True,True,bus.jpg,"Is there a person close to the camera? Answer yes or no, then say where they are.",891,3,24.96,0.1,1.8,811,1604,Yes.
+2026-12-22 13:59:06,SmolVLM-256M-Instruct,False,False,scene_135902.jpg,Describe what is in front of the camera in one or two sentences.,89,11,4.29,2.6,4.3,1100,1314,The man is wearing a maroon color shirt.
+2026-12-22 13:59:09,SmolVLM-256M-Instruct,False,False,scene_135902.jpg,"Is there a person close to the camera? Answer yes or no, then say where they are.",95,3,2.02,1.5,4.3,1090,1314,No.
+2026-12-22 13:59:26,SmolVLM-256M-Instruct,False,False,scene_135923.jpg,Describe what is in front of the camera in one or two sentences.,89,9,2.69,3.3,4.3,1073,1314,A man is standing behind a table.
+2026-12-22 13:59:28,SmolVLM-256M-Instruct,False,False,scene_135923.jpg,"Is there a person close to the camera? Answer yes or no, then say where they are.",95,3,2.05,1.5,4.3,1073,1314,No.
+2026-12-22 15:04:48,SmolVLM-256M-Instruct,False,False,scene_150443.jpg,Describe what is in front of the camera in one or two sentences.,89,14,4.49,3.1,4.3,749,1123,The person in front of the camera is wearing a black shirt.
+2026-12-22 15:04:50,SmolVLM-256M-Instruct,False,False,scene_150443.jpg,"Is there a person close to the camera? Answer yes or no, then say where they are.",95,3,2.24,1.3,4.3,1015,1123,No.
+2026-12-22 15:05:19,SmolVLM-256M-Instruct,False,False,scene_150515.jpg,Describe what is in front of the camera in one or two sentences.,89,23,3.86,6.0,4.3,1023,1123,"In front of the camera, there is a table with a laptop, a bottle and a few other objects."
+2026-12-22 15:05:21,SmolVLM-256M-Instruct,False,False,scene_150515.jpg,"Is there a person close to the camera? Answer yes or no, then say where they are.",95,3,1.77,1.7,4.3,1032,1123,No.
+2026-12-22 17:42:14,SmolVLM-256M-Instruct,False,True,scene_174200.jpg,Describe what is in front of the camera in one or two sentences.,89,14,12.91,1.1,6.1,1070,1087,The person in the image is wearing a maroon colored shirt.
+2026-12-22 17:42:17,SmolVLM-256M-Instruct,False,True,scene_174200.jpg,"Is there a person close to the camera? Answer yes or no, then say where they are.",95,3,2.09,1.4,6.1,1081,1111,No.
+2026-12-22 17:42:56,SmolVLM-256M-Instruct,False,True,scene_174254.jpg,Describe what is in front of the camera in one or two sentences.,89,11,2.68,4.1,6.1,1070,1119,A man is standing in front of a poster.
+2026-12-22 17:42:59,SmolVLM-256M-Instruct,False,True,scene_174254.jpg,"Is there a person close to the camera? Answer yes or no, then say where they are.",95,3,2.22,1.4,6.1,1078,1119,No.
+2026-12-22 17:43:58,SmolVLM-256M-Instruct,False,True,scene_174354.jpg,Describe what is in front of the camera in one or two sentences.,89,14,3.88,3.6,6.1,1034,1119,The man in the foreground is wearing a maroon color shirt.
+2026-12-22 17:44:01,SmolVLM-256M-Instruct,False,True,scene_174354.jpg,"Is there a person close to the camera? Answer yes or no, then say where they are.",95,3,2.3,1.3,6.1,1045,1119,No.

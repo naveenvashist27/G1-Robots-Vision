@@ -4,6 +4,9 @@ LEFT/CENTER/RIGHT obstacle level. The voice/AI side reads the JSON (stdout, file
 
 usage: vision.py [--seconds N] [--imgsz 320] [--every 1] [--out stdout|FILE.jsonl]
                  [--udp HOST:PORT] [--show] [--no-gesture] [--camera 0]
+                 [--model FILE] [--scene-window 1.0]
+  Default YOLO file: ../ultralytics/yolo11n.onnx at --imgsz 320 (export it with export_bench.py),
+  otherwise yolo11n.pt.
   e.g. vision.py --seconds 20 --show
        vision.py --out vision.jsonl --udp 127.0.0.1:5005      (headless, what the Pi will run)
 
@@ -14,8 +17,11 @@ JSON per frame (schema "g1.vision.v1"):
   "faces":   [{"box": [x,y,w,h], "conf": 0.93}],
   "gestures":[{"hand": "Right", "name": "Thumb_Up", "conf": 0.9}],
   "zones":   {"LEFT": "CLEAR", "CENTER": "NEAR", "RIGHT": "CLEAR"},
-  "events":  ["person_appeared", "gesture:Thumb_Up"] }
+  "scene":   {"people": 1, "nearest": {"id": 1, "zone": "CENTER", "range": "near"}, "objects": {"bottle": 1},
+              "gestures": ["Thumb_Up"], "text": "1 person in the centre, near. Also: a bottle on the left. Gesture: thumb up."},
+  "events":  ["person_appeared", "gesture:Thumb_Up", "scene_changed"] }
 "events" only lists changes since the previous frame, so the AI side can react without diffing.
+"scene" is smoothed over --scene-window seconds (see scene.py); "scene_changed" fires when its text changes.
 Zone levels are box-area based (NEAR >8% of frame, CLOSE >25%), not metres.
 Nothing here uses the network. Disconnect Wi-Fi and it behaves identically."""
 import argparse, json, os, socket, sys, time
@@ -23,6 +29,7 @@ _T0 = time.perf_counter()   # to report how long imports + model loading took
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "common"))
 from bench import Bench
+from scene import Scene
 import cv2, mediapipe as mp
 from mediapipe.tasks import python as mpt
 from mediapipe.tasks.python import vision
@@ -34,11 +41,21 @@ ap.add_argument("--every", type=int, default=1, help="run face/gesture every N f
 ap.add_argument("--out", default="stdout"); ap.add_argument("--udp")
 ap.add_argument("--show", action="store_true"); ap.add_argument("--no-gesture", action="store_true")
 ap.add_argument("--camera", type=int, default=0); ap.add_argument("--hands", type=int, default=8, help="max hands tracked (2 per person)")
+ap.add_argument("--model", help="YOLO file; default yolo11n.onnx at --imgsz 320, else yolo11n.pt")
+ap.add_argument("--scene-window", type=float, default=1.0, help="seconds the scene summary is smoothed over")
 a = ap.parse_args()
 
 MP = os.path.join(HERE, "..", "mediapipe", "models")
-YOLO_W = os.path.join(HERE, "..", "ultralytics", "yolo11n.pt")
-yolo = YOLO(YOLO_W if os.path.exists(YOLO_W) else "yolo11n.pt")
+UL = os.path.join(HERE, "..", "ultralytics")
+# Default model: the ONNX export (about 2x faster on CPU, same detections, 22 Dec test), but it was exported
+# at a fixed 320 px input, so any other --imgsz falls back to the .pt file. --model overrides both.
+ONNX_W, PT_W = os.path.join(UL, "yolo11n.onnx"), os.path.join(UL, "yolo11n.pt")
+if a.model: YOLO_W = a.model
+elif a.imgsz == 320 and os.path.exists(ONNX_W): YOLO_W = ONNX_W
+else: YOLO_W = PT_W if os.path.exists(PT_W) else "yolo11n.pt"
+yolo = YOLO(YOLO_W, task="detect")
+YOLO_TAG = os.path.basename(YOLO_W).replace("yolo11n", "").lstrip(".") or "pt"   # "onnx" or "pt", for the benchmark row
+scene = Scene(a.scene_window)
 face = vision.FaceDetector.create_from_options(vision.FaceDetectorOptions(
     base_options=mpt.BaseOptions(model_asset_path=os.path.join(MP, "blaze_face_short_range.tflite")),
     running_mode=vision.RunningMode.VIDEO))
@@ -59,7 +76,7 @@ _T_MODELS = time.perf_counter()
 cam = cv2.VideoCapture(a.camera)
 if a.show:   # open the window on top, otherwise Windows can hide it behind the editor/terminal
     cv2.namedWindow("g1 vision", cv2.WINDOW_NORMAL); cv2.setWindowProperty("g1 vision", cv2.WND_PROP_TOPMOST, 1)
-b = Bench("combined", f"yolo11n+mediapipe[{a.imgsz}]", resolution=str(a.imgsz))
+b = Bench("combined", f"yolo11n.{YOLO_TAG}+mediapipe+scene[{a.imgsz}]", resolution=str(a.imgsz))
 t0 = time.perf_counter(); n = 0
 prev_persons, prev_gest = set(), set()
 face_res, gest_res = [], []
@@ -113,10 +130,12 @@ try:
         events = (["person_appeared"] if cur_p and not prev_persons else []) + (["person_left"] if prev_persons and not cur_p else []) \
                  + [f"gesture:{g}" for g in cur_g - prev_gest]
         prev_persons, prev_gest = cur_p, cur_g
+        sc, sc_changed = scene.update(persons, objects, gestures, ts - t0)
+        if sc_changed: events.append("scene_changed")
         dt = time.perf_counter() - ts; b.frame(dt); n += 1
         msg = json.dumps(dict(schema="g1.vision.v1", t=round(ts - t0, 2), frame=n, fps=round(n / (time.perf_counter() - t0), 1),
                               latency_ms=round(dt * 1000, 1), persons=persons, objects=objects, faces=faces, gestures=gestures,
-                              zones=dict(zip(ZN, [LV[i] for i in zones])), events=events), separators=(",", ":"))
+                              zones=dict(zip(ZN, [LV[i] for i in zones])), scene=sc, events=events), separators=(",", ":"))
         sink.write(msg + "\n"); sink.flush()
         if udp: udp[0].sendto(msg.encode(), udp[1])
         if a.show:
@@ -134,6 +153,14 @@ try:
                 cv2.putText(vis, f"{ZN[z]}: {LV[zones[z]]}", (W * z // 3 + 8, H - 12), 0, .6, col, 2)
             cv2.putText(vis, f"persons={len(persons)} faces={len(faces)} fps={n / (time.perf_counter() - t0):.1f}", (10, H - 40), 0, .6, (255, 255, 255), 2)
             if events: cv2.putText(vis, "EVENT: " + ", ".join(events), (10, H - 70), 0, .7, (255, 0, 255), 2)
+            words, line, y = sc["text"].split(), "", H - 100   # scene sentence, wrapped, above the event line
+            rows = []
+            for w_ in words:
+                if len(line) + len(w_) > 55: rows.append(line); line = ""
+                line += w_ + " "
+            rows.append(line)
+            for i, row in enumerate(reversed(rows)):
+                cv2.putText(vis, row, (10, y - 24 * i), 0, .6, (0, 0, 0), 4); cv2.putText(vis, row, (10, y - 24 * i), 0, .6, (255, 255, 255), 2)
             cv2.imshow("g1 vision", vis)
             if cv2.waitKey(1) & 0xFF == ord("q"): break
         if a.seconds and time.perf_counter() - t0 > a.seconds: break

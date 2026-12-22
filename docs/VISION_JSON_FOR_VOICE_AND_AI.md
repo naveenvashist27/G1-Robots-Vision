@@ -81,6 +81,7 @@ A real line from our test (two people, a gesture), cut down to the important par
 | `faces[].box` | **`[x, y, width, height]`**, not corners. See section 5. |
 | `gestures[]` | `hand` (Left or Right), `name`, `conf`, `at` (hand centre in pixels), `person_id` (or `null`). |
 | `zones` | One level per zone: `CLEAR`, `NEAR` or `CLOSE`. |
+| `scene` | Short, smoothed summary of the frame, with a plain-English sentence. See section 4a. Added 22 Dec. |
 | `events` | Changes since the previous frame only. See section 4. |
 
 Gesture names seen in our tests: `Thumb_Up`, `Pointing_Up`, `Victory`,
@@ -97,8 +98,47 @@ Gesture names seen in our tests: `Thumb_Up`, `Pointing_Up`, `Victory`,
 | `person_left` | The previous frame had people and this one has none. |
 | `gesture:<Name>` | A gesture name that was not present in the previous frame. |
 
+| `scene_changed` | The `scene.text` sentence is different from the previous frame's (added 22 Dec). |
+
 Most lines have an empty `events` list. Use `events` as the trigger and the
 other fields as detail.
+
+## 4a. The scene summary (added 22 Dec)
+
+Every line now has a `scene` field. It answers "what is in front of the robot"
+in one sentence, so the voice side can speak it and the AI side can put it in
+its prompt without reading boxes.
+
+```json
+"scene": {
+  "people": 2,
+  "nearest": {"id": 9, "zone": "RIGHT", "range": "near"},
+  "objects": {"bottle": 1},
+  "gestures": ["Victory"],
+  "text": "2 people, the nearest on the right, near. Also: a bottle on the left. Gesture: victory."
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `people` | Number of people, smoothed (median over the last second). |
+| `nearest` | The person with the biggest box: `zone` and `range` (`close`, `near`, `far`). `null` when nobody is in view. `range` is box size, not metres. |
+| `objects` | Non-person objects seen in at least half of the last second, with a count. |
+| `gestures` | Gesture names seen in at least half of the last second. |
+| `text` | The same information as one sentence. Left and right are from the camera's point of view. |
+
+How it behaves:
+- It is smoothed over the last 1 second (`--scene-window`), so one-frame flickers
+  do not change it. The cost: it lags reality by about half a second.
+- On recorded runs, smoothing cut how often the sentence changes by about half
+  (for example 96 to 51 changes in a 60 s, 2-person run). It still changes about
+  40 to 50 times a minute when two people move and gesture. Do not speak every
+  `scene_changed`; speak it on a question ("what do you see?") or on
+  `person_appeared`.
+- It uses no extra model, so it costs almost nothing and works offline.
+- It knows only what YOLO and MediaPipe find (80 object types, 7 gestures). It
+  cannot answer free questions like "what colour is the shirt". That needs a
+  vision-language model (being tested, Phase 4) or a cloud model.
 
 ## 5. What it cannot tell you (please read)
 

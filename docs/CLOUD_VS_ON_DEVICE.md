@@ -52,6 +52,52 @@ Key point: the detection results and the speed were the same with the network of
 3. **Fallback when Wi-Fi is off:** the robot still detects and tracks people, faces, gestures and the nearest large object by zone, and tells the user the detailed scene question needs a connection. This is the offline behavior to show in the final demo.
 4. Keep the cloud call under user control: no continuous upload of video, snapshots only for an explicit request.
 
+## 5a. Scene understanding: three ways, measured (22 Dec)
+
+"Scene understanding" here means telling the robot's AI and voice side what is in front of the robot. Three ways, all tested or sourced:
+
+| | A. Rule-based sentence (`scene.py`) | B. Small local vision-language model (SmolVLM-256M) | C. Cloud vision-language model |
+|---|---|---|---|
+| How | Python rules on YOLO and MediaPipe output | One model reads the whole image and writes text | Same idea, much bigger model on a server |
+| Speed, measured on the laptop | Part of the node: 8 to 15 sentences per second | **2 to 5 s per answer**, 4 s model load | Not measured by us (literature: round trip 100 to 300 ms plus the model's own time) |
+| RAM | about 200 MB for the whole node | about 1.1 to 1.3 GB peak | none on the robot |
+| Works with Wi-Fi off | Yes (tested offline 18 and 19 Dec for the node; scene field offline run pending) | Yes from the local cache (tested with Hugging Face access blocked; Wi-Fi-off run pending) | **No** |
+| Can say | counts, left/centre/right, close/near/far, 80 object types, 7 gestures | anything in words: clothes, places, actions | the same, and better, plus free questions |
+| Accuracy in our tests | Right on all 3 camera runs by log: empty room, one person "close", two people, chair, gestures. Missed the bottle in your hand (YOLO limit) | **Weak** (see below) | Not tested |
+| Makes things up | No: it only reports detections | Yes, it can | Less often, still possible |
+
+SmolVLM on your camera, 4 scenes (photos checked by eye, `benchmarks/vlm/`, not committed):
+
+| Scene | What was in the picture | "Describe what is in front of the camera" | Verdict | "Is a person close?" | Verdict |
+|---|---|---|---|---|---|
+| 1 | Face and shoulders filling the frame, maroon shirt, a wall picture at the left | "The man is wearing a maroon color shirt." | True but misses nearly everything | "No." | **Wrong** (face fills the frame) |
+| 2 | Torso in a green shirt, hand holding a dark water bottle, an office chair in front | "A man is standing behind a table." | Partly: man yes; "table" is the chair; **bottle missed** | "No." | **Wrong** (torso fills the frame) |
+| 3 | Leaning back, hands behind head, black shirt, close to the camera, wall painting | "The person in front of the camera is wearing a black shirt." | True but thin | "No." | **Wrong** |
+| 4 | Two people (one at a desk with laptop, bottle, phone; one close in the right foreground), chair, wall painting | "...a table with a laptop, a bottle and a few other objects." | Objects right, **both people missed** | "No." | **Wrong** (a person is in the right foreground) |
+
+Also on `bus.jpg`: "two men" (there are 4 people), and "No" to a close person.
+
+**Is the "No" the model or my question?** Re-tested on the same four photos with other questions (22 Dec, `scratchpad`, not saved to the CSV):
+
+| Question | Result on the 4 photos |
+|---|---|
+| "Is a person in the image? Answer yes or no." | Yes, yes, yes, yes: **all correct** |
+| "Is the person large in the image, filling most of it?" | Yes (scene 1, correct), No, No, No (arguable for 2 to 4): not reliable |
+| "How many people are in the image?" | "two", "two", "two", "three" for 1, 1, 1, 2 real people. Matches the count only if the wall painting is counted as a person in scenes 1, 3 and 4; scene 2 is simply wrong |
+
+So the model does see that people are present. It fails at **how many and how near**, and my first question was a spatial one it is bad at. Rephrasing fixes "is anyone there" but not counting or distance.
+
+What this means:
+- The small model reads clothes and the general setting, but it is **not reliable for "is someone close" or "how many"**, which is what the G1 demo needs. The rule-based sentence got these right.
+- It is **not fast enough for every frame** (seconds, not milliseconds) and takes about 1.1 GB.
+- Pi 4 (8 GB): memory fits (published figure 0.8 GB), speed is **not measured**; expect it to be several times slower than the laptop and to compete with the vision node for the 4 cores.
+- It cannot run on an ESP32-S3 or a Pico 2 W (memory).
+
+**Recommendation (from these tests, one camera, one room, 4 scenes):**
+1. Scene understanding for the demo = **A, always on, offline.** It answers "who is there, where, how near, what gesture" correctly and fast.
+2. Free-form questions ("what is this?", "what is he wearing?") = **C, cloud, only on request and when online**, with the local JSON sent along (section 5). Not yet measured by us.
+3. **B as an offline fallback for free-form questions only**, if sir wants everything offline: it works but is weak. Needs a Pi measurement, and probably a quantised build, before it can be recommended.
+
 ## 6. Open items
 - Measure the same programs on the Pi 4 (needs the board); the laptop numbers are an upper bound.
 - Optional: measure a real cloud call (upload + response time) from this network, once an API account is available. Until then the cloud latency here is a literature figure, not our measurement.

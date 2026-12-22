@@ -49,7 +49,7 @@ Detection quality (observed by eye, one person, one camera)
 | Good light, full face | detected | detected |
 | Good light, half covered | detected, moderate | detected, good |
 | Good light, side face | not detected | detected |
-| Dim light | bad to moderate | not tested |
+| Dim light | bad to moderate | detected in 884 of 884 frames (18 Dec; room brightness not recorded) |
 
 - Hand gestures (MediaPipe): all tested gestures named correctly.
 - Objects: YOLO11n found person, chair, plant, cell phone (once as "remote"); the bottle only some of the time, especially when held against the body. MobileNet-SSD cannot detect a phone (not one of its 20 classes).
@@ -60,9 +60,9 @@ Detection quality (observed by eye, one person, one camera)
 - One person: 1 track ID for the whole run.
 - Two people: 2 IDs in two runs (396 and 109 frames, no switches). One other run gave 5 IDs, so the tracker can lose and reissue IDs. These are single trials, not statistics.
 - Obstacle zones: the frame is split into LEFT / CENTER / RIGHT. A zone is NEAR when a box centred in it covers more than 8% of the frame and CLOSE above 25%. This is a coarse signal, not metres, and it only suits large obstacles (a bottle never reaches 8%).
-- Distance from box size is not usable yet. A seated person gave 26% area at 2 m and 47% at 1.5 m (close to the expected 1/d^2), but a standing person gave 27% at 2.5 m. Area and height depend on posture and on the box being clipped by the frame. Standing runs at 3, 3.6 and 4.2 m (60 cm floor tiles) are still to do.
+- Distance from box size is not usable yet. A seated person gave 26% area at 2 m and 47% at 1.5 m (close to the expected 1/d^2), but a standing person gave 27% at 2.5 m. Area and height depend on posture and on the box being clipped by the frame. The standing runs at 3.6 and 4.2 m will not be done: the lab has no room for them. Box size stays unvalidated.
 
-### Depth Anything V2 Small (set up, live demo not written yet)
+### Depth Anything V2 Small (live demo works, see the 18 Dec and 22 Dec notes below)
 - Setup: `.\setup.ps1 depth-anything-v2`, then download `depth_anything_v2_vits.pth` (99 MB, from the Depth-Anything-V2-Small page on Hugging Face) into `experiments/depth-anything-v2/models/`. The code is imported from `repos/depth-anything-v2` (git-ignored), so clone that repo first.
 - Licence: only the Small model is Apache-2.0. Base, Large and Giant are CC-BY-NC.
 - First speed test (CPU, synthetic 640x480 image, no camera): input 518 = 1902 ms, 392 = 815 ms, 252 = 258 ms, 196 = 154 ms (about 0.5 to 6.5 FPS). Too heavy for a Pi 4, not measured there.
@@ -85,11 +85,12 @@ Detection quality (observed by eye, one person, one camera)
 - The 5-ID tracking run was the 4 m run, which only reached 3.4 FPS (208 ms) because the laptop was busy; the others ran at about 12 FPS. Likely cause: the tracker loses people between sparse frames (not re-tested).
 - Box-area distance table: 1 m 76%, 1.5 m 47%, 2 m 26%, 2.5 m 27%, 3 m 39%, 4 m 25%. Not monotonic, so box size is still not usable for distance.
 
-### Not done yet
-- Depth Anything live FPS run; Picamera2, ESP-WHO and ESP-DL runs on hardware (need a Pi 4 and an ESP32-S3).
-- MediaPipe in dim light; re-run the 4 m tracking test on an idle laptop.
+### Not done yet (updated 22 Dec)
+- Picamera2, ESP-WHO and ESP-DL runs on hardware (need a Pi 4 and an ESP32-S3).
+- Re-run the 4 m tracking test on an idle laptop.
 - Screen-record the offline run as a demo video.
-- Research documents: camera hardware comparison with INR cost, cloud vs on-device vision, final recommendation. Demo videos.
+- Setup-from-zero page and report v2 with INR cost and the final recommendation.
+- Done since this list was written: Depth Anything live run, MediaPipe dim-light run, camera hardware comparison (`docs/`), cloud vs on-device document (`docs/CLOUD_VS_ON_DEVICE.md`).
 
 `repos/*` are shallow clones for reading source; the demos use the pip releases in each venv.
 Each `installed.txt` records exact versions for the report.
@@ -99,3 +100,13 @@ Each `installed.txt` records exact versions for the report.
 - ESP-IDF v5.5.5 installed. Four examples build for the ESP32-S3: ESP-WHO `human_face_recognition` and `object_detect` (pedestrian), ESP-DL `hand_gesture_recognition` and `yolo11_detect`. Steps, pins and the three fixes needed are in `docs/ESP32_SETUP.md`.
 - Not flashed (no board), so there are no ESP32 FPS, RAM or latency numbers. The ESP rows in the survey use Espressif's published latency, clearly marked as vendor figures.
 - Still waiting: answers from Karan and Tarun on the JSON transport and fields; a board for the ESP32 runs; a Pi for the Pi runs.
+
+### Added 22 Dec: edge models, ONNX, scene understanding, small VLM (laptop only)
+- **Edge model shortlist:** `docs/EDGE_MODELS.md` (11 models: size, licence, speed, each number marked published, measured by us, or vendor).
+- **YOLO11n export formats** (`experiments/ultralytics/export_bench.py`, 320 px, `bus.jpg`, 200 runs, median of 3 runs): `.pt` 22.7 FPS / 36.4 ms, **ONNX 35.3 FPS / 19.7 ms**, NCNN 23.4 FPS / 33.8 ms. Live webcam (320 px, 30 s): `.pt` 18.1 FPS, ONNX 27.5 FPS. TFLite int8 export fails on Windows (retry on Pi or Linux).
+- **The combined node now defaults to ONNX** (`yolo11n.onnx` when `--imgsz 320`; `--model` overrides). Clean pair: ONNX 11.74 FPS / 70.3 ms vs `.pt` 8.21 FPS / 108 ms, about 1.4x faster (runs a few minutes apart, so approximate).
+- **Scene understanding, rule-based** (`experiments/combined/scene.py`): a new `scene` field in the JSON, for example `"1 person in the centre, close. Also: a bottle on the left."`, smoothed over a 1 s window (`--scene-window`), plus a `scene_changed` event. Do not speak every `scene_changed` (gestures flicker). Field details: `docs/VISION_JSON_FOR_VOICE_AND_AI.md` section 4a. Camera tests online and offline (Wi-Fi off, 11.52 FPS, 70.8 ms, 447 MB) show the same speed, so it needs no network. The gesture sentence was only verified online.
+- **Small VLM, SmolVLM-256M** (`experiments/vlm/`, `.\setup.ps1 vlm`, about 1.1 GB RAM, 3 to 4 s per answer): runs fully offline (`demo.py --offline`, Wi-Fi off tested on 3 scenes). It sees that a person is there but gets counting, "is someone close" and gestures wrong (wrong 3 of 3 offline). Use it only as a weak fallback; not measured on a Pi. Comparison in `docs/CLOUD_VS_ON_DEVICE.md` section 5a.
+- **Depth Anything distance test** (252 px, one person at 1, 2, 3 m): centre closeness 30, 21, 11, so it fell with distance, but it is relative, from one trial and one background, and not validated. Keep a distance sensor on the robot. Speed this day was 2.75 to 3.0 FPS.
+- **Commands:** `COMMANDS.md` is a one-line-per-command cheat sheet with when to run each. Results are in `TEST_GUIDE.md`.
+- Still no Pi or ESP32 numbers. Everything above is laptop data.

@@ -9,3 +9,6 @@ __pycache__/
 *.task
 *.tflite
 *.pth
+*_ncnn_model/
+yolo11n_saved_model/
+benchmarks/vlm/
