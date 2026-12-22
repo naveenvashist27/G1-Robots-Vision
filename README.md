@@ -9,8 +9,8 @@ Rule: **one repo = one venv = one folder.** Nothing is shared except `common/ben
 | MediaPipe | repos/mediapipe | experiments/mediapipe | C:\g1-venvs\mediapipe | laptop, Pi |
 | Depth Anything V2 | repos/depth-anything-v2 | experiments/depth-anything-v2 | later (needs torch + weights) | laptop |
 | Picamera2 | repos/picamera2 | experiments/picamera2 | - | Raspberry Pi only |
-| ESP-WHO | repos/esp-who | experiments/esp-who | - | ESP32-S3 (ESP-IDF) |
-| ESP-DL | repos/esp-dl | experiments/esp-dl | - | ESP32-S3 (ESP-IDF) |
+| ESP-WHO | repos/esp-who | experiments/esp-who | - | ESP32-S3 (ESP-IDF v5.5.5), builds, not flashed |
+| ESP-DL | repos/esp-dl | experiments/esp-dl | - | ESP32-S3 (ESP-IDF v5.5.5), builds, not flashed |
 
 ## Run
     .\setup.ps1 opencv     # once
@@ -93,3 +93,9 @@ Detection quality (observed by eye, one person, one camera)
 
 `repos/*` are shallow clones for reading source; the demos use the pip releases in each venv.
 Each `installed.txt` records exact versions for the report.
+
+### Added 21 Dec: repo survey and ESP32-S3 builds
+- Read (not run): Unitree SDK (no G1 camera API; only a way to send commands to the robot) and Xiaozhi (cloud photo description, not offline vision). Findings in `docs/REPO_SURVEY.md`, which now has the comparison table.
+- ESP-IDF v5.5.5 installed. Four examples build for the ESP32-S3: ESP-WHO `human_face_recognition` and `object_detect` (pedestrian), ESP-DL `hand_gesture_recognition` and `yolo11_detect`. Steps, pins and the three fixes needed are in `docs/ESP32_SETUP.md`.
+- Not flashed (no board), so there are no ESP32 FPS, RAM or latency numbers. The ESP rows in the survey use Espressif's published latency, clearly marked as vendor figures.
+- Still waiting: answers from Karan and Tarun on the JSON transport and fields; a board for the ESP32 runs; a Pi for the Pi runs.
