@@ -42,6 +42,8 @@ Stand about 1.5 m from the laptop, face the camera, good light.
 
 ## 5. Setup on a new machine (once)
 
+Full step-by-step page (clones, model download links, ONNX file, known problems): [docs/SETUP_FROM_ZERO.md](docs/SETUP_FROM_ZERO.md). The table below is the short version.
+
 | Run this | When |
 |---|---|
 | `.\setup.ps1 combined; .\setup.ps1 ultralytics; .\setup.ps1 mediapipe; .\setup.ps1 opencv; .\setup.ps1 depth-anything-v2; .\setup.ps1 vlm` | New laptop. Creates one isolated venv per tool in `C:\g1-venvs\`. |

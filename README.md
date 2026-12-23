@@ -12,6 +12,8 @@ Rule: **one repo = one venv = one folder.** Nothing is shared except `common/ben
 | ESP-WHO | repos/esp-who | experiments/esp-who | - | ESP32-S3 (ESP-IDF v5.5.5), builds, not flashed |
 | ESP-DL | repos/esp-dl | experiments/esp-dl | - | ESP32-S3 (ESP-IDF v5.5.5), builds, not flashed |
 
+New machine? Follow [docs/SETUP_FROM_ZERO.md](docs/SETUP_FROM_ZERO.md) first (installs, model downloads, ONNX file, offline run).
+
 ## Run
     .\setup.ps1 opencv     # once
     .\run.ps1 opencv       # press q to quit; results appended to benchmarks/results.csv

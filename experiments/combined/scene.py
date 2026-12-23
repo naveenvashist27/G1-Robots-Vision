@@ -6,6 +6,11 @@ only if it was seen in at least half of those frames, so a gesture or object tha
 frame does not change the text. Zones and ranges use the most common value in the window; a tie keeps
 what was said last. So the text lags reality by about half the window (~0.5 s).
 
+Hysteresis (gestures and objects): a thing is switched ON when it is seen in at least half of the window
+frames, but once ON it is only switched OFF when it is seen in fewer than OFF_FRAC of them. A gesture whose
+confidence hovers around the threshold (detected in 20 to 50 % of frames) therefore no longer toggles the
+sentence on and off. Cost: a gesture or object that really ends stays in the text for about one extra window.
+
 Output (the "scene" field of each JSON line):
   {"people": 1,
    "nearest": {"id": 3, "zone": "CENTER", "range": "close"},   # null when nobody is in view
@@ -20,6 +25,7 @@ from collections import Counter, deque
 
 ZONE_WORD = {"LEFT": "on the left", "CENTER": "in the centre", "RIGHT": "on the right"}
 NEAR, CLOSE = 8.0, 25.0          # percent of frame, same thresholds as the zones in vision.py
+OFF_FRAC = 0.15                  # once reported, a gesture/object is dropped only below this share of frames
 
 
 def range_of(area_pct):
@@ -38,6 +44,7 @@ class Scene:
         self.hist, self.window_s = deque(), window_s
         self.prev = {}      # what was said last time (nearest zone/range, object zones): wins a tie
         self.text = None
+        self.on_g, self.on_o = set(), set()     # gestures / object labels currently reported (hysteresis state)
 
     def _mode(self, counter, key):
         """Most common value; on a tie keep what was said last, so two equal options do not flicker."""
@@ -63,9 +70,16 @@ class Scene:
         stable_objs = {}
         for label in set().union(*(h[1] for h in hist)):
             counts = sorted(h[1].get(label, 0) for h in hist)
-            if counts[n // 2] >= 1: stable_objs[label] = counts[n // 2]   # seen in at least half the frames
-        stable_g = sorted(g for g in set().union(*(h[2] for h in hist))
-                          if sum(g in h[2] for h in hist) >= half)
+            seen = sum(c > 0 for c in counts)
+            # ON when seen in at least half the frames; once ON, stay until seen in under OFF_FRAC of them
+            if counts[n // 2] >= 1 or (label in self.on_o and seen >= OFF_FRAC * n):
+                stable_objs[label] = max(counts[n // 2], 1)
+        self.on_o = set(stable_objs)
+        gcount = {g: sum(g in h[2] for h in hist) for g in set().union(*(h[2] for h in hist))}
+        stable_g = sorted(g for g, k in gcount.items() if k >= half)
+        if not stable_g:        # nothing clearly active: keep a gesture that is fading or flickering
+            stable_g = sorted(g for g, k in gcount.items() if g in self.on_g and k >= OFF_FRAC * n)
+        self.on_g = set(stable_g)   # a new gesture that is clearly active replaces the old one at once
 
         nearest = None
         near = [h[3] for h in hist if h[3]]   # (id, zone, range) of the nearest person, per frame
