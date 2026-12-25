@@ -3,7 +3,7 @@ Detects people/objects (YOLO11n + tracker), faces and hand gestures (MediaPipe),
 LEFT/CENTER/RIGHT obstacle level. The voice/AI side reads the JSON (stdout, file, or UDP).
 
 usage: vision.py [--seconds N] [--imgsz 320] [--every 1] [--out stdout|FILE.jsonl]
-                 [--udp HOST:PORT] [--show] [--no-gesture] [--camera 0]
+                 [--udp HOST:PORT] [--show] [--no-gesture] [--camera 0|URL]
                  [--model FILE] [--scene-window 1.0]
   Default YOLO file: ../ultralytics/yolo11n.onnx at --imgsz 320 (export it with export_bench.py),
   otherwise yolo11n.pt.
@@ -40,7 +40,7 @@ ap.add_argument("--seconds", type=float); ap.add_argument("--imgsz", type=int, d
 ap.add_argument("--every", type=int, default=1, help="run face/gesture every N frames")
 ap.add_argument("--out", default="stdout"); ap.add_argument("--udp")
 ap.add_argument("--show", action="store_true"); ap.add_argument("--no-gesture", action="store_true")
-ap.add_argument("--camera", type=int, default=0); ap.add_argument("--hands", type=int, default=8, help="max hands tracked (2 per person)")
+ap.add_argument("--camera", default="0", help="webcam index, or a stream URL (rtsp://..., http://...) e.g. the one VLC plays"); ap.add_argument("--hands", type=int, default=8, help="max hands tracked (2 per person)")
 ap.add_argument("--model", help="YOLO file; default yolo11n.onnx at --imgsz 320, else yolo11n.pt")
 ap.add_argument("--scene-window", type=float, default=1.0, help="seconds the scene summary is smoothed over")
 a = ap.parse_args()
@@ -73,7 +73,32 @@ ZN, LV = ["LEFT", "CENTER", "RIGHT"], ["CLEAR", "NEAR", "CLOSE"]
 def zone_of(x1, x2, W): return ZN[min(2, max(0, int((x1 + x2) / 2 / (W / 3))))]
 
 _T_MODELS = time.perf_counter()
-cam = cv2.VideoCapture(a.camera)
+if a.camera.isdigit():
+    cam = cv2.VideoCapture(int(a.camera))
+else:   # network camera: force RTSP over TCP (no smeared frames on Wi-Fi) and always hand over the NEWEST frame,
+    # otherwise OpenCV queues frames whenever we run slower than the camera and the lag grows to seconds
+    import threading
+    os.environ.setdefault("OPENCV_FFMPEG_CAPTURE_OPTIONS", "rtsp_transport;tcp")
+    class LatestFrame:
+        def __init__(self, url):
+            self.c = cv2.VideoCapture(url, cv2.CAP_FFMPEG); self.ok, self.img = self.c.read()
+            self.fresh, self.cv = self.ok, threading.Condition()
+            if self.ok: threading.Thread(target=self._pull, daemon=True).start()
+        def _pull(self):
+            while self.ok:
+                ok, img = self.c.read()
+                with self.cv:
+                    if ok: self.img, self.fresh = img, True   # older unread frame is dropped on purpose
+                    else: self.ok = False                       # stream ended or dropped
+                    self.cv.notify()
+        def read(self):
+            with self.cv:
+                self.cv.wait_for(lambda: self.fresh or not self.ok, timeout=5)
+                if not self.fresh: return False, None
+                self.fresh = False; return True, self.img
+        def release(self): self.ok = False; self.c.release()
+    cam = LatestFrame(a.camera)
+    if not cam.ok: sys.exit(f"could not open stream {a.camera} (check it plays in VLC; check user/password/path)")
 if a.show:   # open the window on top, otherwise Windows can hide it behind the editor/terminal
     cv2.namedWindow("g1 vision", cv2.WINDOW_NORMAL); cv2.setWindowProperty("g1 vision", cv2.WND_PROP_TOPMOST, 1)
 b = Bench("combined", f"yolo11n.{YOLO_TAG}+mediapipe+scene[{a.imgsz}]", resolution=str(a.imgsz))
